@@ -84,8 +84,8 @@
                     M.R.TEX
                 </h1>
                 <p class="text-xs font-medium text-blue-200 leading-tight">Customer Data</p>
-                <!-- Real-time Google Sheet Sync Pill -->
-                <button onclick="openBackupModal()" id="syncStatusPill" class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                <!-- Real-time Google Sheet Sync Pill (Hidden) -->
+                <button onclick="openBackupModal()" id="syncStatusPill" class="hidden mt-1 items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
                     <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span id="syncText">Sheet Connected</span>
                 </button>
@@ -105,9 +105,9 @@
             <button id="installAppBtn" onclick="triggerAppInstall()" title="Install App on Phone" class="w-9 h-9 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/30 flex items-center justify-center transition">
                 <i class="fa-solid fa-download text-sm text-emerald-200"></i>
             </button>
-            <!-- Settings / Google Sheet & Data Backup Modal Trigger -->
-            <button onclick="openBackupModal()" title="Google Sheet & Backup" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition relative">
-                <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+            <!-- Settings / Data Backup Modal Trigger (Password Protected) -->
+            <button onclick="openBackupModal()" title="Admin Backup & Google Sheet" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition relative">
+                <i class="fa-solid fa-lock text-sm"></i>
                 <span id="pendingQueueDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-amber-400 rounded-full border border-brand-700"></span>
             </button>
         </div>
@@ -342,13 +342,13 @@
                 <!-- Follow-up Date & Time -->
                 <div class="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-2xl border border-amber-200/70 dark:border-amber-800/50">
                     <label class="block text-xs font-bold text-amber-800 dark:text-amber-300 mb-1.5">
-                        <i class="fa-regular fa-clock mr-1"></i> Next Follow-up Reminder (কবে কথা বলবেন?)
+                        <i class="fa-regular fa-clock mr-1"></i> Next Follow-up Reminder (তারিখ ও সময় সেট করুন)
                     </label>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="date" id="custFollowupDate" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 text-sm">
-                        <input type="time" id="custFollowupTime" value="00:01" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 text-sm">
+                        <input type="time" id="custFollowupTime" value="10:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 text-sm">
                     </div>
-                    <p class="text-[10px] text-amber-700 dark:text-amber-400 mt-1">* রাত ১২:০০ AM-এর পর অটোমেটিক অ্যালার্ম ও নোটিফিকেশন চালু হবে।</p>
+                    <p class="text-[10px] text-amber-700 dark:text-amber-400 mt-1">* নির্ধারিত তারিখ ও সময় হলেই টানা ১ মিনিট ধরে অটো অ্যালার্ম ও ভাইব্রেশন বাজবে।</p>
                 </div>
 
                 <div>
@@ -478,18 +478,18 @@
         </div>
     </div>
 
-    <!-- ================= MODAL 5: GOOGLE SHEET SYNC, DATA EXPORT & BACKUP ================= -->
+    <!-- ================= MODAL 5: DATA EXPORT & BACKUP ================= -->
     <div id="backupModal" class="modal-animate hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white dark:bg-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
-                <h3 class="text-lg font-bold"><i class="fa-solid fa-table text-emerald-600 mr-1.5"></i> Google Sheet & Backup</h3>
+                <h3 class="text-lg font-bold"><i class="fa-solid fa-database text-emerald-600 mr-1.5"></i> Data Export & Backup</h3>
                 <button onclick="closeModal('backupModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <!-- Google Sheets Integration Settings -->
-            <div class="bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <!-- Google Sheets Integration Settings (Unlocked after Password) -->
+            <div id="sheetSettingsBox" class="bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                         <i class="fa-solid fa-link text-brand-600"></i> Google Apps Script URL
@@ -550,14 +550,14 @@
         </div>
     </div>
 
-    <!-- ================= MODAL 6: LIVE 12:00 AM FOLLOW-UP ALARM POPUP ================= -->
+    <!-- ================= MODAL 6: LIVE FOLLOW-UP ALARM POPUP ================= -->
     <div id="liveAlarmModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border-2 border-amber-500">
             <div class="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center mx-auto mb-3 text-3xl animate-bounce">
                 <i class="fa-solid fa-bell"></i>
             </div>
             <span class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 mb-2">
-                ⏰ FOLLOW-UP ALARM (12:00 AM+)
+                ⏰ FOLLOW-UP ALARM (1 MIN RING)
             </span>
             <h3 id="alarmClientTitle" class="text-lg font-bold text-slate-900 dark:text-white">Follow-up Reminder!</h3>
             <p id="alarmClientDetails" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 mb-5 leading-relaxed"></p>
@@ -584,9 +584,9 @@
             </div>
 
             <div class="bg-amber-50 dark:bg-amber-950/40 p-3.5 rounded-2xl border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
-                <p class="font-bold"><i class="fa-solid fa-clock mr-1"></i> রাত ১২:০০ AM অটো অ্যালার্ম নিয়ম:</p>
-                <p>১. কাস্টমারের ফলো-আপ তারিখ আসলে রাত ১২:০০ AM-এর পর অটোমেটিক অ্যালার্ম বাজবে ও ফোনে নোটিফিকেশন আসবে।</p>
-                <p>২. ব্রাউজার বন্ধ থাকলেও ফোনের আসল অ্যালার্ম পেতে প্রতিটি ফলো-আপ কার্ড থেকে <b>"Phone Alarm"</b> বাটনে চাপ দিন।</p>
+                <p class="font-bold"><i class="fa-solid fa-clock mr-1"></i> অটো অ্যালার্ম নিয়ম:</p>
+                <p>১. কাস্টমারের ফলো-আপে যে তারিখ ও সময় (Time) সেট করবেন, ঠিক সেই সময় হলেই অটোমেটিক টানা ১ মিনিট ধরে অ্যালার্ম বাজবে ও ভাইব্রেট করবে।</p>
+                <p>২. ব্রাউজার বন্ধ থাকলেও ফোনের আসল অ্যালার্ম পেতে প্রতিটি ফলো-আপ কার্ড থেকে <b>"Alarm"</b> বাটনে চাপ দিয়ে ক্যালেন্ডারে সেভ রাখুন।</p>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -600,131 +600,57 @@
         </div>
     </div>
 
-    <script>
-        // ==================== STATE MANAGEMENT & STORAGE ====================
-        const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxWWQjO3gk0H23aADhzjrbzfIfvjgILo006_9jtdj3SoEsPjWnH1AxzlEAMCfsdI0t8/exec';
+    <!-- ================= MODAL 8: ADMIN PASSWORD UNLOCK ================= -->
+    <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl border border-slate-200 dark:border-slate-700">
+            <div class="w-12 h-12 rounded-full bg-brand-100 dark:bg-brand-950 text-brand-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h4 class="font-bold text-base mb-1">Admin Lock</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Google Sheet ও Backup অপশন খুলতে পাসওয়ার্ড দিন</p>
+            <form onsubmit="verifyBackupPassword(event)" class="space-y-3">
+                <input type="password" id="backupPassInput" required placeholder="Enter Password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-center font-bold tracking-wider focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('passwordModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
+    <script>
+        // ==================== STATE & STORAGE KEYS ====================
+        const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzg42M9o_oO0m9w1yQ0w8X0m9n0p0q0r0s0t0u0v0w0x0y0z0/exec';
         const STORAGE_KEYS = {
-            CUSTOMERS: 'amarcrm_customers_v1',
-            LOGS: 'amarcrm_logs_v1',
-            THEME: 'amarcrm_theme_v1',
-            INITIALIZED: 'amarcrm_init_v1',
-            SHEET_URL: 'amarcrm_sheet_url_v1',
-            SYNC_QUEUE: 'amarcrm_sync_queue_v1',
-            ALARMED_IDS: 'amarcrm_alarmed_today_v1',
-            APP_INSTALLED: 'mrtex_app_installed_v1'
+            CUSTOMERS: 'mrtex_crm_customers_v1',
+            LOGS: 'mrtex_crm_logs_v1',
+            THEME: 'mrtex_crm_theme_v1',
+            SHEET_URL: 'mrtex_crm_sheet_url_v1',
+            SYNC_QUEUE: 'mrtex_crm_sync_queue_v1',
+            ALARMED_IDS: 'mrtex_crm_alarmed_ids_v1',
+            INSTALLED: 'mrtex_crm_pwa_installed_v1'
         };
 
         let customers = [];
         let marketingLogs = [];
         let syncQueue = [];
         let currentCustomerFilter = 'ALL';
+        let deferredInstallPrompt = null;
         let alarmAudioCtx = null;
         let alarmInterval = null;
-        let lastCheckedDate = '';
-        let deferredInstallPrompt = null;
+        let alarmStopTimeout = null;
+        let lastCheckedDate = null;
 
-        // ==================== PWA / INSTALL APP LOGIC ====================
-        function setupPWA() {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#1d4ed8"/><text x="256" y="295" font-family="Arial,sans-serif" font-weight="900" font-size="185" fill="#ffffff" text-anchor="middle">MR</text><text x="256" y="385" font-family="Arial,sans-serif" font-weight="700" font-size="52" fill="#93c5fd" text-anchor="middle">M.R.TEX</text></svg>`;
-            const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-            const appleIcon = document.getElementById('appleTouchIcon');
-            if (appleIcon) appleIcon.href = iconDataUrl;
-
-            const manifestObj = {
-                name: 'M.R.TEX - Customer Data',
-                short_name: 'M.R.TEX',
-                description: 'Customer Data, Daily Marketing & Follow-up Reminder App',
-                start_url: window.location.href.split('#')[0],
-                display: 'standalone',
-                background_color: '#0f172a',
-                theme_color: '#1d4ed8',
-                orientation: 'portrait',
-                icons: [
-                    { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-                    { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-                ]
-            };
-
-            const manifestLink = document.getElementById('pwaManifestLink');
-            if (manifestLink) {
-                manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-            }
-        }
-
-        function isAppInstalled() {
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
-                window.matchMedia('(display-mode: fullscreen)').matches ||
-                window.navigator.standalone === true;
-            if (isStandalone) {
-                localStorage.setItem(STORAGE_KEYS.APP_INSTALLED, 'true');
-                return true;
-            }
-            return localStorage.getItem(STORAGE_KEYS.APP_INSTALLED) === 'true';
-        }
-
-        function updateInstallUI() {
-            const installBtn = document.getElementById('installAppBtn');
-            const installBanner = document.getElementById('installBanner');
-            const installed = isAppInstalled();
-            if (installBtn) {
-                installBtn.classList.toggle('hidden', installed);
-            }
-            if (installBanner) {
-                installBanner.classList.toggle('hidden', installed);
-            }
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            if (isAppInstalled()) return;
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            updateInstallUI();
-        });
-
-        window.addEventListener('appinstalled', () => {
-            localStorage.setItem(STORAGE_KEYS.APP_INSTALLED, 'true');
-            deferredInstallPrompt = null;
-            updateInstallUI();
-            showToast('M.R.TEX অ্যাপটি সফলভাবে ইনস্টল হয়েছে!', 'success');
-        });
-
-        async function triggerAppInstall() {
-            if (isAppInstalled()) {
-                updateInstallUI();
-                return;
-            }
-            if (deferredInstallPrompt) {
-                deferredInstallPrompt.prompt();
-                const choiceResult = await deferredInstallPrompt.userChoice;
-                if (choiceResult.outcome === 'accepted') {
-                    localStorage.setItem(STORAGE_KEYS.APP_INSTALLED, 'true');
-                    showToast('অ্যাপ ইনস্টল শুরু হয়েছে!', 'success');
-                }
-                deferredInstallPrompt = null;
-                updateInstallUI();
-            } else {
-                showToast('ফোন ব্রাউজারের মেনু থেকে "Add to Home Screen / Install App" চাপুন', 'info');
-            }
-        }
-
-        // ==================== DATE & HELPER FUNCTIONS ====================
+        // ==================== DATE & FORMAT HELPERS ====================
         function getTodayStr() {
             const d = new Date();
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         function getYesterdayStr() {
             const d = new Date();
             d.setDate(d.getDate() - 1);
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         function formatDisplayDate(dateStr) {
@@ -732,21 +658,22 @@
             const parts = dateStr.split('-');
             if (parts.length !== 3) return dateStr;
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            return `${parts[2]} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${parts[2]} ${months[mIdx] || parts[1]}, ${parts[0]}`;
         }
 
         function formatTime12h(timeStr) {
-            if (!timeStr) return '12:01 AM';
+            if (!timeStr) return '10:00 AM';
             const [hStr, mStr] = timeStr.split(':');
             let h = parseInt(hStr, 10);
+            const m = mStr || '00';
             const ampm = h >= 12 ? 'PM' : 'AM';
-            h = h % 12;
-            h = h ? h : 12;
-            return `${h}:${mStr || '00'} ${ampm}`;
+            h = h % 12 || 12;
+            return `${h}:${m} ${ampm}`;
         }
 
         function escapeHtml(str) {
-            if (!str) return '';
+            if (str === null || str === undefined) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
@@ -755,108 +682,166 @@
                 .replace(/'/g, '&#039;');
         }
 
-        function getSheetUrl() {
-            return localStorage.getItem(STORAGE_KEYS.SHEET_URL) || DEFAULT_SHEET_URL;
+        // ==================== PWA MOBILE APP INSTALL SETUP ====================
+        function setupPWAManifestAndIcons() {
+            try {
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="180">MR</text></svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+                const appleIcon = document.getElementById('appleTouchIcon');
+                if (appleIcon) appleIcon.href = iconUrl;
+
+                const manifest = {
+                    name: 'M.R.TEX - Customer Data',
+                    short_name: 'M.R.TEX',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#0f172a',
+                    theme_color: '#1d4ed8',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('pwaManifestLink');
+                if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+            } catch (e) {}
         }
 
-        // ==================== APP INITIALIZATION ====================
-        function initApp() {
-            setupPWA();
-            updateInstallUI();
+        function isAppAlreadyInstalled() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                window.matchMedia('(display-mode: fullscreen)').matches ||
+                window.navigator.standalone === true;
+            if (isStandalone) {
+                localStorage.setItem(STORAGE_KEYS.INSTALLED, 'true');
+                return true;
+            }
+            return localStorage.getItem(STORAGE_KEYS.INSTALLED) === 'true';
+        }
 
-            // Load theme
+        function updateInstallVisibility() {
+            const installed = isAppAlreadyInstalled();
+            const btn = document.getElementById('installAppBtn');
+            const banner = document.getElementById('installBanner');
+            if (btn) btn.classList.toggle('hidden', installed);
+            if (banner) banner.classList.toggle('hidden', installed);
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallVisibility();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            localStorage.setItem(STORAGE_KEYS.INSTALLED, 'true');
+            deferredInstallPrompt = null;
+            updateInstallVisibility();
+            showToast('M.R.TEX App সফলভাবে ইনস্টল হয়েছে!', 'success');
+        });
+
+        async function triggerAppInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    localStorage.setItem(STORAGE_KEYS.INSTALLED, 'true');
+                    updateInstallVisibility();
+                }
+                deferredInstallPrompt = null;
+            } else {
+                showToast('ফোনের ব্রাউজার মেনু (⋮ বা Share) থেকে "Add to Home Screen / Install App" চাপুন।', 'info');
+            }
+        }
+
+        // ==================== INITIALIZATION & DATA PERSISTENCE ====================
+        function initApp() {
+            // Apply saved theme
             const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
             if (savedTheme === 'dark') {
                 document.documentElement.classList.add('dark');
-                const themeIcon = document.getElementById('themeIcon');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-sun text-sm text-amber-300';
+                const icon = document.getElementById('themeIcon');
+                if (icon) icon.className = 'fa-solid fa-sun text-sm text-amber-300';
             }
 
-            // Ensure Sheet URL is stored
-            if (!localStorage.getItem(STORAGE_KEYS.SHEET_URL)) {
-                localStorage.setItem(STORAGE_KEYS.SHEET_URL, DEFAULT_SHEET_URL);
-            }
-
-            // Load saved data or seed initial demo data once
-            const initialized = localStorage.getItem(STORAGE_KEYS.INITIALIZED);
-            if (!initialized) {
-                const today = getTodayStr();
-                const yesterday = getYesterdayStr();
-                customers = [
-                    {
-                        id: 'cust_demo_1',
-                        name: 'Md. Abdul Karim',
-                        phone: '01711223344',
-                        company: 'Karim Garments & Tex',
-                        area: 'Tongi, Gazipur',
-                        status: 'Follow-up',
-                        followupDate: today,
-                        followupTime: '00:01',
-                        notes: 'Cotton knit fabric sample দেয়া হয়েছে, আজকে কনফার্ম করবেন।',
-                        isSample: true
-                    },
-                    {
-                        id: 'cust_demo_2',
-                        name: 'Sajib Ahmed',
-                        phone: '01819876543',
-                        company: 'Sajib Fashion House',
-                        area: 'Uttara, Dhaka',
-                        status: 'Order Processing',
-                        followupDate: '',
-                        followupTime: '00:01',
-                        notes: '৫০০ গজ কাপড়ের অর্ডার প্রসেসিং চলছে।',
-                        isSample: true
-                    }
-                ];
-                marketingLogs = [
-                    {
-                        id: 'log_demo_1',
-                        date: today,
-                        type: 'Phone Call',
-                        target: 'Md. Abdul Karim (Karim Garments)',
-                        summary: 'নতুন লটের প্রাইস কোটেশন নিয়ে কথা হয়েছে, তিনি পজিটিভ।',
-                        outcome: 'Positive / Interested',
-                        nextFollowup: today,
-                        isSample: true
-                    },
-                    {
-                        id: 'log_demo_2',
-                        date: yesterday,
-                        type: 'Market Visit',
-                        target: 'Islampur Wholesale Market',
-                        summary: '৪টি নতুন দোকানে M.R.TEX এর ভিজিটিং কার্ড ও স্যাম্পল দেয়া হয়েছে।',
-                        outcome: 'Follow-up Needed',
-                        nextFollowup: '',
-                        isSample: true
-                    }
-                ];
-                saveAllData();
-                localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
-            } else {
-                try {
-                    customers = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMERS)) || [];
-                    marketingLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS)) || [];
-                    syncQueue = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE)) || [];
-                } catch (e) {
-                    customers = [];
-                    marketingLogs = [];
-                    syncQueue = [];
-                }
-            }
-
-            updateSyncBadgeUI();
+            setupPWAManifestAndIcons();
+            updateInstallVisibility();
+            loadAllData();
             refreshAllViews();
-            processSyncQueue();
+            updatePendingQueueUI();
 
-            // Start 12:00 AM Auto Alarm Checker (checks every 15 seconds)
+            // Check alarms immediately and then every 15 seconds
             checkMidnightAndDueAlarms();
             setInterval(checkMidnightAndDueAlarms, 15000);
+        }
+
+        function loadAllData() {
+            try {
+                const rawCust = localStorage.getItem(STORAGE_KEYS.CUSTOMERS);
+                const rawLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+                const rawQueue = localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE);
+
+                if (rawCust === null && rawLogs === null) {
+                    seedSampleData();
+                } else {
+                    customers = rawCust ? JSON.parse(rawCust) : [];
+                    marketingLogs = rawLogs ? JSON.parse(rawLogs) : [];
+                }
+                syncQueue = rawQueue ? JSON.parse(rawQueue) : [];
+            } catch (e) {
+                customers = [];
+                marketingLogs = [];
+                syncQueue = [];
+            }
         }
 
         function saveAllData() {
             localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
             localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(marketingLogs));
-            localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(syncQueue));
+        }
+
+        function seedSampleData() {
+            const today = getTodayStr();
+            customers = [
+                {
+                    id: 'sample_c1',
+                    name: 'Md. Rahim Uddin',
+                    phone: '01711000001',
+                    company: 'Bhai Bhai Fabrics',
+                    area: 'Tongi, Gazipur',
+                    status: 'Follow-up',
+                    followupDate: today,
+                    followupTime: '14:30',
+                    notes: 'নতুন ফেব্রিক স্যাম্পল ও রেট পাঠানো হয়েছে।',
+                    isSample: true
+                },
+                {
+                    id: 'sample_c2',
+                    name: 'Kamrul Hasan',
+                    phone: '01811000002',
+                    company: 'Hasan Garments',
+                    area: 'Uttara, Dhaka',
+                    status: 'Order Processing',
+                    followupDate: '',
+                    followupTime: '10:00',
+                    notes: '৫০০ গজ কাপড়ের অর্ডার প্রসেসিং চলছে।',
+                    isSample: true
+                }
+            ];
+            marketingLogs = [
+                {
+                    id: 'sample_l1',
+                    date: today,
+                    type: 'Phone Call',
+                    target: 'Md. Rahim Uddin (Bhai Bhai Fabrics)',
+                    summary: 'নতুন লটের কাপড়ের দাম নিয়ে কথা হয়েছে।',
+                    outcome: 'Positive / Interested',
+                    nextFollowup: today,
+                    isSample: true
+                }
+            ];
+            saveAllData();
         }
 
         function clearSampleData() {
@@ -864,125 +849,108 @@
             marketingLogs = marketingLogs.filter(l => !l.isSample);
             saveAllData();
             refreshAllViews();
-            showToast('Demo data cleared! এখন আপনার নিজের ডাটা যোগ করুন।', 'success');
+            showToast('Demo data cleared!', 'success');
         }
 
-        // ==================== GOOGLE SHEETS AUTO-SYNC ====================
-        function updateSyncBadgeUI(state = 'idle') {
-            const dot = document.getElementById('syncDot');
-            const text = document.getElementById('syncText');
-            const qDot = document.getElementById('pendingQueueDot');
-            const qBox = document.getElementById('pendingQueueBox');
-            const qText = document.getElementById('pendingQueueText');
+        // ==================== GOOGLE SHEET BACKGROUND SYNC ====================
+        function getSheetUrl() {
+            return localStorage.getItem(STORAGE_KEYS.SHEET_URL) || DEFAULT_SHEET_URL;
+        }
 
-            if (qDot) qDot.classList.toggle('hidden', syncQueue.length === 0);
-            if (qBox) qBox.classList.toggle('hidden', syncQueue.length === 0);
-            if (qText) qText.textContent = `${syncQueue.length} item(s) waiting to sync`;
+        function saveSheetUrl() {
+            const val = (document.getElementById('sheetUrlInput')?.value || '').trim();
+            if (!val) {
+                showToast('সঠিক Google Apps Script URL দিন', 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.SHEET_URL, val);
+            showToast('Google Sheet URL সেভ হয়েছে!', 'success');
+            updateSyncBadgeUI('idle');
+        }
 
-            if (!dot || !text) return;
+        function updateSyncBadgeUI(state) {
+            const badge = document.getElementById('modalSyncBadge');
+            if (!badge) return;
             if (state === 'syncing') {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
-                text.textContent = 'Syncing to Sheet...';
-            } else if (syncQueue.length > 0) {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-                text.textContent = `Offline Queue (${syncQueue.length})`;
+                badge.textContent = 'Syncing...';
+            } else if (state === 'error') {
+                badge.textContent = 'Offline / Queued';
             } else {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-                text.textContent = 'Sheet Connected';
+                badge.textContent = 'Active';
             }
         }
 
-        async function sendPayloadToGoogleSheet(payload) {
+        function updatePendingQueueUI() {
+            const dot = document.getElementById('pendingQueueDot');
+            const box = document.getElementById('pendingQueueBox');
+            const text = document.getElementById('pendingQueueText');
+            if (dot) dot.classList.toggle('hidden', syncQueue.length === 0);
+            if (box) box.classList.toggle('hidden', syncQueue.length === 0);
+            if (text) text.textContent = `${syncQueue.length} items waiting to sync`;
+        }
+
+        function enqueueAndSync(payload) {
+            syncQueue.push({ ...payload, queuedAt: new Date().toISOString() });
+            localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(syncQueue));
+            updatePendingQueueUI();
+            processSyncQueue();
+        }
+
+        async function processSyncQueue() {
+            if (syncQueue.length === 0) return;
             const url = getSheetUrl();
-            if (!url) return false;
+            if (!url) return;
 
             updateSyncBadgeUI('syncing');
+            const remaining = [];
+            for (const item of syncQueue) {
+                try {
+                    await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(item)
+                    });
+                } catch (e) {
+                    remaining.push(item);
+                }
+            }
+            syncQueue = remaining;
+            localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(syncQueue));
+            updatePendingQueueUI();
+            updateSyncBadgeUI(syncQueue.length > 0 ? 'error' : 'idle');
+        }
+
+        async function testSheetConnection() {
+            const url = getSheetUrl();
+            if (!url) return;
+            showToast('Testing Google Sheet connection...', 'info');
             try {
                 await fetch(url, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8'
-                    },
-                    body: JSON.stringify(payload)
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: 'ping', timestamp: new Date().toISOString() })
                 });
+                showToast('Connection signal sent to Google Sheet!', 'success');
                 updateSyncBadgeUI('idle');
-                return true;
-            } catch (err) {
-                updateSyncBadgeUI('idle');
-                return false;
+            } catch (e) {
+                showToast('Connection failed! Internet চেক করুন।', 'error');
+                updateSyncBadgeUI('error');
             }
         }
 
-        async function enqueueAndSync(payload) {
-            const ok = await sendPayloadToGoogleSheet(payload);
-            if (!ok) {
-                syncQueue.push(payload);
-                saveAllData();
-                updateSyncBadgeUI('idle');
-            }
-        }
-
-        async function processSyncQueue() {
-            if (syncQueue.length === 0 || !navigator.onLine) {
-                updateSyncBadgeUI('idle');
-                return;
-            }
-            const remaining = [];
-            for (const item of syncQueue) {
-                const ok = await sendPayloadToGoogleSheet(item);
-                if (!ok) remaining.push(item);
-            }
-            syncQueue = remaining;
-            saveAllData();
-            updateSyncBadgeUI('idle');
-            if (remaining.length === 0) {
-                showToast('Pending items synced to Google Sheet!', 'success');
-            }
-        }
-
-        window.addEventListener('online', processSyncQueue);
-
-        function saveSheetUrl() {
-            const val = document.getElementById('sheetUrlInput').value.trim();
-            if (!val) {
-                showToast('Please enter a valid Apps Script URL', 'error');
-                return;
-            }
-            localStorage.setItem(STORAGE_KEYS.SHEET_URL, val);
-            showToast('Google Sheet URL updated!', 'success');
-            updateSyncBadgeUI('idle');
-        }
-
-        async function testSheetConnection() {
-            const ok = await sendPayloadToGoogleSheet({
-                type: 'marketing',
-                date: getTodayStr(),
-                customerName: 'M.R.TEX Connection Test',
-                activityType: 'System Test',
-                summary: 'Google Sheet auto-sync connection verified.',
-                nextFollowup: ''
-            });
-            if (ok) {
-                showToast('Test row sent! Check your Google Sheet.', 'success');
-            } else {
-                showToast('Could not connect. Check internet or URL.', 'error');
-            }
-        }
-
-        // ==================== TAB NAVIGATION & MODALS ====================
+        // ==================== NAVIGATION & MODALS ====================
         function switchTab(tabName) {
             ['dashboard', 'customers', 'marketing'].forEach(t => {
-                const section = document.getElementById(`tab-${t}`);
+                const sec = document.getElementById(`tab-${t}`);
                 const nav = document.getElementById(`nav-${t}`);
-                if (section) section.classList.toggle('hidden', t !== tabName);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
                 if (nav) {
                     if (t === tabName) {
-                        nav.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
-                        nav.classList.add('text-brand-600', 'dark:text-blue-400', 'font-semibold');
+                        nav.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-blue-400 font-semibold';
                     } else {
-                        nav.classList.add('text-slate-500', 'dark:text-slate-400', 'font-medium');
-                        nav.classList.remove('text-brand-600', 'dark:text-blue-400', 'font-semibold');
+                        nav.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium';
                     }
                 }
             });
@@ -1003,10 +971,31 @@
         }
 
         function openBackupModal() {
-            const input = document.getElementById('sheetUrlInput');
-            if (input) input.value = getSheetUrl();
-            updateSyncBadgeUI('idle');
-            openModal('backupModal');
+            const passInput = document.getElementById('backupPassInput');
+            if (passInput) passInput.value = '';
+            openModal('passwordModal');
+            setTimeout(() => {
+                if (passInput) passInput.focus();
+            }, 100);
+        }
+
+        function verifyBackupPassword(e) {
+            e.preventDefault();
+            const entered = (document.getElementById('backupPassInput')?.value || '').trim();
+            if (entered === 'PAPPA2026') {
+                closeModal('passwordModal');
+                const input = document.getElementById('sheetUrlInput');
+                if (input) input.value = getSheetUrl();
+                updateSyncBadgeUI('idle');
+                openModal('backupModal');
+            } else {
+                showToast('ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ড দিন।', 'error');
+                const passInput = document.getElementById('backupPassInput');
+                if (passInput) {
+                    passInput.value = '';
+                    passInput.focus();
+                }
+            }
         }
 
         function openAlarmSettingsModal() {
@@ -1050,7 +1039,7 @@
             const form = document.getElementById('customerForm');
             form.reset();
             document.getElementById('custId').value = '';
-            document.getElementById('custFollowupTime').value = '00:01';
+            document.getElementById('custFollowupTime').value = '10:00';
 
             if (custId) {
                 const cust = customers.find(c => c.id === custId);
@@ -1063,7 +1052,7 @@
                     document.getElementById('custArea').value = cust.area || '';
                     document.getElementById('custStatus').value = cust.status || 'Follow-up';
                     document.getElementById('custFollowupDate').value = cust.followupDate || '';
-                    document.getElementById('custFollowupTime').value = cust.followupTime || '00:01';
+                    document.getElementById('custFollowupTime').value = cust.followupTime || '10:00';
                     document.getElementById('custNotes').value = cust.notes || '';
                 }
             } else {
@@ -1083,7 +1072,7 @@
                 area: document.getElementById('custArea').value.trim(),
                 status: document.getElementById('custStatus').value,
                 followupDate: document.getElementById('custFollowupDate').value,
-                followupTime: document.getElementById('custFollowupTime').value || '00:01',
+                followupTime: document.getElementById('custFollowupTime').value || '10:00',
                 notes: document.getElementById('custNotes').value.trim(),
                 updatedAt: new Date().toISOString()
             };
@@ -1094,7 +1083,7 @@
                 showToast('Customer updated!', 'success');
             } else {
                 customers.unshift(customerData);
-                showToast('Customer saved & syncing to Google Sheet!', 'success');
+                showToast('Customer saved!', 'success');
                 enqueueAndSync({
                     type: 'customer',
                     name: customerData.name,
@@ -1110,6 +1099,18 @@
             closeModal('customerModal');
             refreshAllViews();
             checkMidnightAndDueAlarms();
+        }
+
+        function clearAlarmHistoryForClient(custId) {
+            try {
+                const alertedRecord = JSON.parse(localStorage.getItem(STORAGE_KEYS.ALARMED_IDS)) || {};
+                Object.keys(alertedRecord).forEach(dateKey => {
+                    if (Array.isArray(alertedRecord[dateKey])) {
+                        alertedRecord[dateKey] = alertedRecord[dateKey].filter(entry => !String(entry).startsWith(custId));
+                    }
+                });
+                localStorage.setItem(STORAGE_KEYS.ALARMED_IDS, JSON.stringify(alertedRecord));
+            } catch (e) {}
         }
 
         function deleteCustomer(id) {
@@ -1140,14 +1141,14 @@
             document.getElementById('rescheduleCustId').value = cust.id;
             document.getElementById('rescheduleClientName').textContent = `${cust.name} (${cust.phone})`;
             document.getElementById('rescheduleDate').value = cust.followupDate || getTodayStr();
-            document.getElementById('rescheduleTime').value = cust.followupTime || '00:01';
+            document.getElementById('rescheduleTime').value = cust.followupTime || '10:00';
             openModal('rescheduleModal');
         }
 
         function confirmReschedule() {
             const id = document.getElementById('rescheduleCustId').value;
             const newDate = document.getElementById('rescheduleDate').value;
-            const newTime = document.getElementById('rescheduleTime').value || '00:01';
+            const newTime = document.getElementById('rescheduleTime').value || '10:00';
             const cust = customers.find(c => c.id === id);
             if (cust && newDate) {
                 cust.followupDate = newDate;
@@ -1155,10 +1156,12 @@
                 if (cust.status === 'Deal Closed' || cust.status === 'Not Interested') {
                     cust.status = 'Follow-up';
                 }
+                clearAlarmHistoryForClient(cust.id);
                 saveAllData();
                 closeModal('rescheduleModal');
                 refreshAllViews();
-                showToast('Next follow-up date updated!', 'success');
+                checkMidnightAndDueAlarms();
+                showToast('Next follow-up date & time updated!', 'success');
             }
         }
 
@@ -1213,7 +1216,7 @@
             saveAllData();
             closeModal('logModal');
             refreshAllViews();
-            showToast('Marketing log saved & sent to Google Sheet!', 'success');
+            showToast('Marketing log saved!', 'success');
 
             enqueueAndSync({
                 type: 'marketing',
@@ -1233,7 +1236,7 @@
                 saveAllData();
                 closeModal('confirmModal');
                 refreshAllViews();
-                showToast('Marketing entry deleted', 'info');
+                showToast('Marketing log deleted', 'info');
             };
             openModal('confirmModal');
         }
@@ -1244,7 +1247,7 @@
             renderMarketingLogs();
         }
 
-        // ==================== 12:00 AM AUTO ALARM & PHONE CALENDAR ICS ====================
+        // ==================== 1-MINUTE SCHEDULED AUTO ALARM & PHONE CALENDAR ICS ====================
         function playAlarmToneOnce() {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1252,20 +1255,20 @@
                 if (alarmAudioCtx.state === 'suspended') alarmAudioCtx.resume();
 
                 const now = alarmAudioCtx.currentTime;
-                [880, 1174.66, 880, 1174.66].forEach((freq, idx) => {
+                [880, 1174.66, 880, 1174.66, 1318.5].forEach((freq, idx) => {
                     const osc = alarmAudioCtx.createOscillator();
                     const gain = alarmAudioCtx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.18);
-                    gain.gain.setValueAtTime(0.25, now + idx * 0.18);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.16);
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+                    gain.gain.setValueAtTime(0.32, now + idx * 0.22);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.19);
                     osc.connect(gain);
                     gain.connect(alarmAudioCtx.destination);
-                    osc.start(now + idx * 0.18);
-                    osc.stop(now + idx * 0.18 + 0.17);
+                    osc.start(now + idx * 0.22);
+                    osc.stop(now + idx * 0.22 + 0.2);
                 });
                 if (navigator.vibrate) {
-                    navigator.vibrate([300, 150, 300, 150, 400]);
+                    navigator.vibrate([500, 200, 500, 200, 500]);
                 }
             } catch (e) {
                 // Audio context blocked until user interaction
@@ -1275,7 +1278,11 @@
         function startAlarmSound() {
             stopAlarmSound();
             playAlarmToneOnce();
-            alarmInterval = setInterval(playAlarmToneOnce, 2500);
+            // Repeat sound & vibration every 2 seconds for full 1 minute (60,000 ms)
+            alarmInterval = setInterval(playAlarmToneOnce, 2000);
+            alarmStopTimeout = setTimeout(() => {
+                stopAlarmSound();
+            }, 60000);
         }
 
         function stopAlarmSound() {
@@ -1283,16 +1290,23 @@
                 clearInterval(alarmInterval);
                 alarmInterval = null;
             }
+            if (alarmStopTimeout) {
+                clearTimeout(alarmStopTimeout);
+                alarmStopTimeout = null;
+            }
+            if (navigator.vibrate) {
+                try { navigator.vibrate(0); } catch (e) {}
+            }
         }
 
         function testAlarmRingtone() {
             document.getElementById('alarmClientTitle').textContent = 'Test Follow-up Alarm!';
-            document.getElementById('alarmClientDetails').textContent = 'ঠিক রাত ১২:০০ AM-এর পর কাস্টমারের ফলো-আপ তারিখ আসলে এভাবেই অ্যালার্ম ও নোটিফিকেশন বাজবে।';
+            document.getElementById('alarmClientDetails').textContent = 'নির্ধারিত সময় হলেই এভাবে টানা ১ মিনিট ধরে অ্যালার্ম সাউন্ড ও ভাইব্রেশন বাজবে।';
             document.getElementById('alarmCallLink').href = 'tel:01700000000';
             closeModal('alarmSettingsModal');
             openModal('liveAlarmModal');
             startAlarmSound();
-            sendBrowserNotification('M.R.TEX Follow-up Alarm', 'Test Alarm: রাত ১২:০০ AM ফলো-আপ রিমাইন্ডার সক্রিয় আছে!');
+            sendBrowserNotification('M.R.TEX Follow-up Alarm', 'Test Alarm: ১ মিনিট অ্যালার্ম ও ভাইব্রেশন সক্রিয় আছে!');
         }
 
         function requestNotificationPermission() {
@@ -1323,7 +1337,7 @@
             const now = new Date();
             const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-            // Refresh UI automatically if midnight 12:00 AM crossed while app is open
+            // Refresh UI automatically if date changes while app is open
             if (lastCheckedDate && lastCheckedDate !== today) {
                 refreshAllViews();
             }
@@ -1339,10 +1353,12 @@
 
             const dueNowList = customers.filter(c => {
                 if (!c.followupDate || c.status === 'Deal Closed' || c.status === 'Not Interested') return false;
-                if (alertedToday.includes(c.id)) return false;
+                const targetTime = c.followupTime || '10:00';
+                const alarmKey = `${c.id}_${c.followupDate}_${targetTime}`;
+                if (alertedToday.includes(alarmKey)) return false;
+
                 if (c.followupDate < today) return true;
                 if (c.followupDate === today) {
-                    const targetTime = c.followupTime || '00:01';
                     return currentHHMM >= targetTime;
                 }
                 return false;
@@ -1354,7 +1370,9 @@
             if (dueNowList.length > 0) {
                 const firstClient = dueNowList[0];
                 dueNowList.forEach(c => {
-                    if (!alertedToday.includes(c.id)) alertedToday.push(c.id);
+                    const targetTime = c.followupTime || '10:00';
+                    const alarmKey = `${c.id}_${c.followupDate}_${targetTime}`;
+                    if (!alertedToday.includes(alarmKey)) alertedToday.push(alarmKey);
                 });
                 alertedRecord[today] = alertedToday;
                 localStorage.setItem(STORAGE_KEYS.ALARMED_IDS, JSON.stringify(alertedRecord));
@@ -1362,14 +1380,14 @@
                 const extraCount = dueNowList.length > 1 ? ` (+${dueNowList.length - 1} more clients)` : '';
                 document.getElementById('alarmClientTitle').textContent = `${firstClient.name}${extraCount}`;
                 document.getElementById('alarmClientDetails').textContent =
-                    `${firstClient.company ? firstClient.company + ' • ' : ''}ফোন: ${firstClient.phone} — আজকে কথা বলার রিমাইন্ডার রয়েছে!`;
+                    `${firstClient.company ? firstClient.company + ' • ' : ''}ফোন: ${firstClient.phone} • সময়: ${formatTime12h(firstClient.followupTime)} — এখনই ফলো-আপ করার সময় হয়েছে!`;
                 document.getElementById('alarmCallLink').href = `tel:${firstClient.phone}`;
 
                 openModal('liveAlarmModal');
                 startAlarmSound();
                 sendBrowserNotification(
                     `M.R.TEX Follow-up: ${firstClient.name}`,
-                    `ফোন: ${firstClient.phone} - আজকে ফলো-আপ করার সময় হয়েছে!`
+                    `ফোন: ${firstClient.phone} (${formatTime12h(firstClient.followupTime)}) - ফলো-আপ করার সময় হয়েছে!`
                 );
             }
         }
