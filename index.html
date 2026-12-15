@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M.R.TEX - Customer Data</title>
+    <!-- PWA / Mobile App Meta Tags for GitHub Pages -->
+    <meta name="theme-color" content="#1d4ed8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="M.R.TEX">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Hind Siliguri (for clean Bengali + English support) -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar hiding for clean mobile look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth tap highlight removal */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Safe bottom padding for mobile nav */
+        body {
+            padding-bottom: 85px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200 font-sans antialiased">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-brand-700 dark:bg-slate-800 text-white shadow-md px-3.5 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div>
+                <h1 class="text-lg font-bold leading-tight tracking-wide">
+                    M.R.TEX
+                </h1>
+                <p class="text-xs font-medium text-blue-200 leading-tight">Customer Data</p>
+                <!-- Real-time Google Sheet Sync Pill -->
+                <button onclick="openBackupModal()" id="syncStatusPill" class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                    <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="syncText">Sheet Connected</span>
+                </button>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- Notification Permission Button -->
+            <button id="notifBtn" onclick="openAlarmSettingsModal()" title="Follow-up Alarm & Reminders" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition relative">
+                <i class="fa-solid fa-bell text-sm"></i>
+                <span id="notifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full animate-ping"></span>
+            </button>
+            <!-- Theme Toggle -->
+            <button onclick="toggleTheme()" title="Switch Theme" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+            </button>
+            <!-- Settings / Google Sheet & Data Backup Modal Trigger -->
+            <button onclick="openBackupModal()" title="Google Sheet & Backup" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition relative">
+                <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                <span id="pendingQueueDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-amber-400 rounded-full border border-brand-700"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast / Custom Alert Banner -->
+    <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Main Content Area (Max width centered for larger screens, full width on mobile) -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
+
+        <!-- ================= TAB 1: DASHBOARD & REMINDERS ================= -->
+        <section id="tab-dashboard" class="space-y-5">
+            
+            <!-- Sample Data Notice Banner (Shown only if sample data exists) -->
+            <div id="sampleBanner" class="hidden bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="text-xs text-indigo-800 dark:text-indigo-200">
+                    <span class="font-semibold block"><i class="fa-solid fa-circle-info mr-1"></i> ডেমো ডাটা দেওয়া আছে</span>
+                    কাজ বোঝার জন্য কিছু স্যাম্পল ডাটা যোগ করা আছে।
+                </div>
+                <button onclick="clearSampleData()" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
+                    Clear Demo
+                </button>
+            </div>
+
+            <!-- Quick Stats Grid -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 text-center">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Clients</div>
+                    <div id="statTotalClients" class="text-xl font-bold text-brand-600 dark:text-blue-400 mt-0.5">0</div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 text-center">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Follow-ups</div>
+                    <div id="statDueFollowups" class="text-xl font-bold text-amber-500 mt-0.5">0</div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 text-center">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Today's Work</div>
+                    <div id="statTodayLogs" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0</div>
+                </div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="openCustomerModal()" class="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-sm active:scale-95 transition text-sm">
+                    <i class="fa-solid fa-user-plus"></i> + New Customer
+                </button>
+                <button onclick="openLogModal()" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-sm active:scale-95 transition text-sm">
+                    <i class="fa-solid fa-bullhorn"></i> + Daily Marketing
+                </button>
+            </div>
+
+            <!-- Follow-up Reminders Section -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-amber-500"></i> Follow-up Reminders
+                    </h2>
+                    <span id="reminderBadgeCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">0 Pending</span>
+                </div>
+                
+                <div id="remindersList" class="space-y-3">
+                    <!-- Dynamic Reminder Cards injected here -->
+                </div>
+            </div>
+
+            <!-- Recent Marketing Summary -->
+            <div>
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-base font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-emerald-500"></i> Today's Marketing Log
+                    </h2>
+                    <button onclick="switchTab('marketing')" class="text-xs font-semibold text-brand-600 dark:text-blue-400">See All →</button>
+                </div>
+                <div id="dashboardTodayLogs" class="space-y-2.5">
+                    <!-- Today's logs injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: CUSTOMERS LIST ================= -->
+        <section id="tab-customers" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold">Customer Directory</h2>
+                <button onclick="openCustomerModal()" class="bg-brand-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Client
+                </button>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="space-y-2.5">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="customerSearch" oninput="renderCustomers()" placeholder="নাম, ফোন বা দোকানের নাম দিয়ে খুঁজুন..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                
+                <!-- Status Filter Pills -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="setCustomerFilter('ALL')" class="filter-pill active-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white">All</button>
+                    <button onclick="setCustomerFilter('Follow-up')" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Follow-up</button>
+                    <button onclick="setCustomerFilter('New Lead')" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">New Lead</button>
+                    <button onclick="setCustomerFilter('Deal Closed')" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Deal Closed</button>
+                    <button onclick="setCustomerFilter('Not Interested')" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Not Interested</button>
+                </div>
+            </div>
+
+            <!-- Customer Cards Container -->
+            <div id="customersList" class="space-y-3">
+                <!-- Dynamic Customer Cards -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: DAILY MARKETING LOG ================= -->
+        <section id="tab-marketing" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold">Daily Marketing Log</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">সারাদিনের মার্কেটিং কাজের হিসাব</p>
+                </div>
+                <button onclick="openLogModal()" class="bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-sm active:scale-95 transition">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Entry
+                </button>
+            </div>
+
+            <!-- Date Filter -->
+            <div class="flex items-center gap-2 bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <i class="fa-regular fa-calendar text-slate-400 ml-1"></i>
+                <input type="date" id="logDateFilter" onchange="renderMarketingLogs()" class="bg-transparent text-sm font-medium focus:outline-none flex-1 dark:text-white">
+                <button onclick="clearDateFilter()" class="text-xs text-brand-600 dark:text-blue-400 font-semibold px-2 py-1">Show All</button>
+            </div>
+
+            <!-- Marketing Logs Grouped by Date -->
+            <div id="marketingLogsList" class="space-y-4">
+                <!-- Dynamic Logs -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= BOTTOM NAVIGATION BAR (Mobile-First) ================= -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 shadow-lg">
+        <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-blue-400 font-semibold">
+                <div class="relative">
+                    <i class="fa-solid fa-house text-lg"></i>
+                    <span id="navBadge" class="hidden absolute -top-1 -right-2 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </div>
+                <span class="text-[11px]">Home</span>
+            </button>
+            
+            <button onclick="switchTab('customers')" id="nav-customers" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
+                <i class="fa-solid fa-users text-lg"></i>
+                <span class="text-[11px]">Customers</span>
+            </button>
+            
+            <button onclick="switchTab('marketing')" id="nav-marketing" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
+                <i class="fa-solid fa-clipboard-list text-lg"></i>
+                <span class="text-[11px]">Marketing</span>
+            </button>
+
+            <button onclick="openQuickMenu()" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
+                <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-md -mt-1">
+                    <i class="fa-solid fa-plus text-base"></i>
+                </div>
+                <span class="text-[11px] text-brand-600 dark:text-blue-400 font-semibold">Quick Add</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= MODAL 1: ADD / EDIT CUSTOMER ================= -->
+    <div id="customerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+                <h3 id="customerModalTitle" class="text-lg font-bold">Add New Customer</h3>
+                <button onclick="closeModal('customerModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <form id="customerForm" onsubmit="saveCustomer(event)" class="space-y-3.5 mt-4">
+                <input type="hidden" id="custId">
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Customer Name (কাস্টমারের নাম) *</label>
+                    <input type="text" id="custName" required placeholder="e.g. Md. Rahim Uddin" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Phone / WhatsApp *</label>
+                        <input type="tel" id="custPhone" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Shop / Company Name</label>
+                        <input type="text" id="custCompany" placeholder="e.g. Bhai Bhai Traders" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Area / Address (ঠিকানা)</label>
+                        <input type="text" id="custArea" placeholder="e.g. Tongi, Gazipur" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+                        <select id="custStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="Follow-up">Follow-up (ফলো-আপ)</option>
+                            <option value="New Lead">New Lead (নতুন)</option>
+                            <option value="Deal Closed">Deal Closed (সেল হয়েছে)</option>
+                            <option value="Not Interested">Not Interested</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Follow-up Date & Time -->
+                <div class="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-2xl border border-amber-200/70 dark:border-amber-800/50">
+                    <label class="block text-xs font-bold text-amber-800 dark:text-amber-300 mb-1.5">
+                        <i class="fa-regular fa-clock mr-1"></i> Next Follow-up Reminder (কবে কথা বলবেন?)
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="date" id="custFollowupDate" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 text-sm">
+                        <input type="time" id="custFollowupTime" value="00:01" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <p class="text-[10px] text-amber-700 dark:text-amber-400 mt-1">* রাত ১২:০০ AM-এর পর অটোমেটিক অ্যালার্ম ও নোটিফিকেশন চালু হবে।</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Notes / Discussion (নোট)</label>
+                    <textarea id="custNotes" rows="2" placeholder="কাস্টমারের চাহিদা বা আলোচনার বিষয় লিখে রাখুন..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="closeModal('customerModal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-semibold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: ADD DAILY MARKETING LOG ================= -->
+    <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="text-lg font-bold">Add Marketing Activity</h3>
+                <button onclick="closeModal('logModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <form id="logForm" onsubmit="saveMarketingLog(event)" class="space-y-3.5 mt-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Date (তারিখ) *</label>
+                        <input type="date" id="logDate" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Activity Type *</label>
+                        <select id="logType" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="Phone Call">📞 Phone Call</option>
+                            <option value="Market Visit">🚶 Market Visit</option>
+                            <option value="Sample/Quotation Sent">📦 Sample / Quotation Sent</option>
+                            <option value="WhatsApp Follow-up">💬 WhatsApp Follow-up</option>
+                            <option value="Order Closed">🎉 Order Closed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Customer / Shop Name (কার সাথে কথা হলো?) *</label>
+                    <input type="text" id="logTarget" list="customerSuggestions" required placeholder="কাস্টমার বা মার্কেটের নাম লিখুন" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <datalist id="customerSuggestions"></datalist>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Summary / Outcome (কী মার্কেটিং করলেন?) *</label>
+                    <textarea id="logSummary" rows="2" required placeholder="যেমন: নতুন প্রোডাক্টের রেট পাঠানো হয়েছে, আগামী সপ্তাহে অর্ডার দিবে..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Result / Status</label>
+                        <select id="logOutcome" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="Positive / Interested">✅ Positive / Interested</option>
+                            <option value="Follow-up Needed">⏳ Follow-up Needed</option>
+                            <option value="Order Confirmed">🎉 Order Confirmed</option>
+                            <option value="No Response">📵 No Response / Busy</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Next Follow-up Date</label>
+                        <input type="date" id="logNextFollowup" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="closeModal('logModal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-semibold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md">Save Activity</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: RESCHEDULE FOLLOW-UP ================= -->
+    <div id="rescheduleModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl">
+            <h3 class="text-base font-bold mb-1">Reschedule Follow-up</h3>
+            <p id="rescheduleClientName" class="text-xs text-slate-500 dark:text-slate-400 mb-4"></p>
+            <input type="hidden" id="rescheduleCustId">
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">New Date</label>
+                    <input type="date" id="rescheduleDate" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">New Time</label>
+                    <input type="time" id="rescheduleTime" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModal('rescheduleModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-semibold">Cancel</button>
+                    <button onclick="confirmReschedule()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 4: QUICK ADD ACTION SHEET ================= -->
+    <div id="quickMenuModal" onclick="closeModal('quickMenuModal')" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-800 w-full max-w-lg rounded-t-3xl p-5 space-y-3 shadow-2xl">
+            <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-2"></div>
+            <h3 class="text-center font-bold text-base mb-3">What would you like to add?</h3>
+            <button onclick="closeModal('quickMenuModal'); openCustomerModal();" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 text-left active:scale-98 transition">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div>
+                    <div class="font-bold text-sm text-brand-900 dark:text-blue-200">Add New Customer</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">কাস্টমারের তথ্য ও ফলো-আপ ডেট সেভ করুন</div>
+                </div>
+            </button>
+            <button onclick="closeModal('quickMenuModal'); openLogModal();" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-left active:scale-98 transition">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <div>
+                    <div class="font-bold text-sm text-emerald-900 dark:text-emerald-200">Add Daily Marketing</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">সারাদিনের কল, ভিজিট বা মার্কেটিং এন্ট্রি দিন</div>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 5: GOOGLE SHEET SYNC, DATA EXPORT & BACKUP ================= -->
+    <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="text-lg font-bold"><i class="fa-solid fa-table text-emerald-600 mr-1.5"></i> Google Sheet & Backup</h3>
+                <button onclick="closeModal('backupModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- Google Sheets Integration Settings -->
+            <div class="bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-link text-brand-600"></i> Google Apps Script URL
+                    </span>
+                    <span id="modalSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Active</span>
+                </div>
+                <input type="url" id="sheetUrlInput" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="saveSheetUrl()" class="py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+                        <i class="fa-solid fa-check mr-1"></i> Save URL
+                    </button>
+                    <button onclick="testSheetConnection()" class="py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-xs font-semibold">
+                        <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Test Connection
+                    </button>
+                </div>
+                <div id="pendingQueueBox" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                    <span id="pendingQueueText" class="text-xs font-semibold text-amber-600 dark:text-amber-400">0 items waiting to sync</span>
+                    <button onclick="processSyncQueue()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold">Sync Now</button>
+                </div>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="exportCustomersCSV()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-semibold text-sm">
+                    <span><i class="fa-solid fa-file-excel mr-2"></i> Download Customers (Excel/CSV)</span>
+                    <i class="fa-solid fa-download"></i>
+                </button>
+
+                <button onclick="exportLogsCSV()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 font-semibold text-sm">
+                    <span><i class="fa-solid fa-file-csv mr-2"></i> Download Marketing Log (CSV)</span>
+                    <i class="fa-solid fa-download"></i>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button onclick="backupJSON()" class="py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Full Backup (JSON)
+                    </button>
+                    <label class="py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Restore Backup
+                        <input type="file" accept=".json" onchange="restoreJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CUSTOM CONFIRMATION DIALOG (No native alert/confirm) ================= -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h4 id="confirmTitle" class="font-bold text-base mb-1">Are you sure?</h4>
+            <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mb-4">This action cannot be undone.</p>
+            <div class="flex gap-2">
+                <button onclick="closeModal('confirmModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold">Cancel</button>
+                <button id="confirmYesBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 6: LIVE 12:00 AM FOLLOW-UP ALARM POPUP ================= -->
+    <div id="liveAlarmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border-2 border-amber-500">
+            <div class="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center mx-auto mb-3 text-3xl animate-bounce">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <span class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 mb-2">
+                ⏰ FOLLOW-UP ALARM (12:00 AM+)
+            </span>
+            <h3 id="alarmClientTitle" class="text-lg font-bold text-slate-900 dark:text-white">Follow-up Reminder!</h3>
+            <p id="alarmClientDetails" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 mb-5 leading-relaxed"></p>
+            
+            <div class="space-y-2.5">
+                <a id="alarmCallLink" href="#" onclick="stopAlarmSound()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+                    <i class="fa-solid fa-phone"></i> Call Customer Now
+                </a>
+                <button onclick="stopAlarmSound(); closeModal('liveAlarmModal');" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm">
+                    Stop Alarm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 7: ALARM & NOTIFICATION SETTINGS ================= -->
+    <div id="alarmSettingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="text-base font-bold"><i class="fa-solid fa-bell text-amber-500 mr-1.5"></i> Follow-up Alarm System</h3>
+                <button onclick="closeModal('alarmSettingsModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-amber-50 dark:bg-amber-950/40 p-3.5 rounded-2xl border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
+                <p class="font-bold"><i class="fa-solid fa-clock mr-1"></i> রাত ১২:০০ AM অটো অ্যালার্ম নিয়ম:</p>
+                <p>১. কাস্টমারের ফলো-আপ তারিখ আসলে রাত ১২:০০ AM-এর পর অটোমেটিক অ্যালার্ম বাজবে ও ফোনে নোটিফিকেশন আসবে।</p>
+                <p>২. ব্রাউজার বন্ধ থাকলেও ফোনের আসল অ্যালার্ম পেতে প্রতিটি ফলো-আপ কার্ড থেকে <b>"Phone Alarm"</b> বাটনে চাপ দিন।</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="requestNotificationPermission()" class="py-3 px-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-check-circle"></i> Enable Notification
+                </button>
+                <button onclick="testAlarmRingtone()" class="py-3 px-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-volume-high"></i> Test Alarm Sound
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT & STORAGE ====================
+        const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxWWQjO3gk0H23aADhzjrbzfIfvjgILo006_9jtdj3SoEsPjWnH1AxzlEAMCfsdI0t8/exec';
+
+        const STORAGE_KEYS = {
+            CUSTOMERS: 'amarcrm_customers_v1',
+            LOGS: 'amarcrm_logs_v1',
+            THEME: 'amarcrm_theme_v1',
+            INITIALIZED: 'amarcrm_init_v1',
+            SHEET_URL: 'amarcrm_sheet_url_v1',
+            SYNC_QUEUE: 'amarcrm_sync_queue_v1',
+            ALARMED_IDS: 'amarcrm_alarmed_today_v1'
+        };
+
+        let customers = [];
+        let marketingLogs = [];
+        let syncQueue = [];
+        let currentCustomerFilter = 'ALL';
+        let alarmAudioCtx = null;
+        let alarmInterval = null;
+        let lastCheckedDate = '';
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getYesterdayStr() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getSheetUrl() {
+            return localStorage.getItem(STORAGE_KEYS.SHEET_URL) || DEFAULT_SHEET_URL;
+        }
+
+        function initApp() {
+            lastCheckedDate = getTodayStr();
+            loadTheme();
+
+            try {
+                customers = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMERS) || '[]');
+                marketingLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]');
+                syncQueue = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE) || '[]');
+            } catch (e) {
+                customers = [];
+                marketingLogs = [];
+                syncQueue = [];
+            }
+
+            if (!localStorage.getItem(STORAGE_KEYS.INITIALIZED) && customers.length === 0 && marketingLogs.length === 0) {
+                seedSampleData();
+                localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
+            }
+
+            refreshAllViews();
+            updateSyncIndicator(navigator.onLine ? 'idle' : 'offline');
+
+            window.addEventListener('online', () => {
+                updateSyncIndicator('idle');
+                processSyncQueue();
+            });
+            window.addEventListener('offline', () => updateSyncIndicator('offline'));
+
+            if (navigator.onLine && syncQueue.length > 0) {
+                processSyncQueue();
+            }
+
+            checkReminderNotifications();
+            startMidnightAlarmWatcher();
+        }
+
+        function seedSampleData() {
+            const today = getTodayStr();
+            const yesterday = getYesterdayStr();
+            
+            customers = [
+                {
+                    id: 'sample_1',
+                    isSample: true,
+                    name: 'Tariqul Islam',
+                    phone: '01711223344',
+                    company: 'Mayer Doa Enterprise',
+                    area: 'Tongi Bazar, Gazipur',
+                    status: 'Follow-up',
+                    followupDate: today,
+                    followupTime: '11:30',
+                    notes: 'নতুন লটের প্রাইস লিস্ট চেয়েছেন। আজকে দুপুরের আগে কল দিতে হবে।',
+                    createdAt: yesterday
+                },
+                {
+                    id: 'sample_2',
+                    isSample: true,
+                    name: 'Kamrul Hasan',
+                    phone: '01819556677',
+                    company: 'Bismillah Tex & Fashion',
+                    area: 'Uttara, Dhaka',
+                    status: 'Follow-up',
+                    followupDate: yesterday,
+                    followupTime: '16:00',
+                    notes: 'স্যাম্পল পাঠানো হয়েছে, অর্ডার কনফার্ম করার কথা।',
+                    createdAt: yesterday
+                },
+                {
+                    id: 'sample_3',
+                    isSample: true,
+                    name: 'Engr. Mahbub Alam',
+                    phone: '01912889900',
+                    company: 'Padma Packaging Ltd.',
+                    area: 'Konabari, Gazipur',
+                    status: 'Deal Closed',
+                    followupDate: '',
+                    followupTime: '',
+                    notes: '৫০,০০০ টাকার প্রথম অর্ডার ডেলিভারি সম্পন্ন হয়েছে।',
+                    createdAt: yesterday
+                }
+            ];
+
+            marketingLogs = [
+                {
+                    id: 'log_sample_1',
+                    isSample: true,
+                    date: today,
+                    type: 'Phone Call',
+                    target: 'Tariqul Islam (Mayer Doa Enterprise)',
+                    summary: 'সকালে কথা হয়েছে, উনি কোটেশন দেখে দুপুরে জানাবেন বলেছেন।',
+                    outcome: 'Follow-up Needed'
+                },
+                {
+                    id: 'log_sample_2',
+                    isSample: true,
+                    date: today,
+                    type: 'Field Visit',
+                    target: 'Board Bazar Market (4 Shops)',
+                    summary: 'নতুন ৪টি দোকানে ভিজিটিং কার্ড ও প্রোডাক্ট ক্যাটালগ দিয়ে এসেছি।',
+                    outcome: 'Positive / Interested'
+                }
+            ];
+
+            saveData();
+        }
+
+        function clearSampleData() {
+            customers = customers.filter(c => !c.isSample);
+            marketingLogs = marketingLogs.filter(l => !l.isSample);
+            saveData();
+            refreshAllViews();
+            showToast('ডেমো ডাটা মুছে ফেলা হয়েছে!', 'success');
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
+            localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(marketingLogs));
+        }
+
+        // ==================== THEME TOGGLE ====================
+        function loadTheme() {
+            const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+            if (saved === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').className = 'fa-solid fa-sun text-amber-300 text-sm';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem(STORAGE_KEYS.THEME, 'light');
+                icon.className = 'fa-solid fa-moon text-sm';
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem(STORAGE_KEYS.THEME, 'dark');
+                icon.className = 'fa-solid fa-sun text-amber-300 text-sm';
+            }
+        }
+
+        // ==================== NAVIGATION & MODALS ====================
+        function switchTab(tabName) {
+            ['dashboard', 'customers', 'marketing'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-brand-600', 'dark:text-blue-400', 'font-semibold');
+                navBtn.classList.add('text-slate-500', 'dark:text-slate-400', 'font-medium');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
+            activeBtn.classList.add('text-brand-600', 'dark:text-blue-400', 'font-semibold');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openQuickMenu() {
+            openModal('quickMenuModal');
+        }
+
+        function openBackupModal() {
+            document.getElementById('sheetUrlInput').value = getSheetUrl();
+            updatePendingQueueUI();
+            openModal('backupModal');
+        }
+
+        function saveSheetUrl() {
+            const url = document.getElementById('sheetUrlInput').value.trim();
+            if (!url) {
+                localStorage.removeItem(STORAGE_KEYS.SHEET_URL);
+                document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL;
+                showToast('ডিফল্ট Google Sheet URL রিসেট হয়েছে', 'info');
+            } else {
+                localStorage.setItem(STORAGE_KEYS.SHEET_URL, url);
+                showToast('Google Sheet URL সেভ হয়েছে!', 'success');
+            }
+            updateSyncIndicator('idle');
+        }
+
+        async function testSheetConnection() {
+            const url = getSheetUrl();
+            if (!navigator.onLine) {
+                return showToast('আপনার ফোনে ইন্টারনেট সংযোগ নেই!', 'error');
+            }
+            updateSyncIndicator('syncing');
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ type: 'ping' })
+                });
+                updateSyncIndicator('idle');
+                showToast('Google Sheet-এর সাথে কানেকশন সফল হয়েছে!', 'success');
+            } catch (err) {
+                updateSyncIndicator('error');
+                showToast('কানেকশন ব্যর্থ হয়েছে, URL চেক করুন', 'error');
+            }
+        }
+
+        // ==================== GOOGLE SHEETS AUTO-SYNC ENGINE ====================
+        function updateSyncIndicator(state) {
+            const pill = document.getElementById('syncStatusPill');
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncText');
+            const queueDot = document.getElementById('pendingQueueDot');
+
+            if (syncQueue.length > 0) {
+                queueDot.classList.remove('hidden');
+            } else {
+                queueDot.classList.add('hidden');
+            }
+
+            if (state === 'syncing') {
+                pill.className = 'mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
+                text.innerText = 'Syncing to Sheet...';
+            } else if (state === 'offline' || !navigator.onLine) {
+                pill.className = 'mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                text.innerText = syncQueue.length > 0 ? `Offline (${syncQueue.length} Queued)` : 'Offline Mode';
+            } else {
+                pill.className = 'mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                text.innerText = syncQueue.length > 0 ? `Syncing (${syncQueue.length})...` : 'Sheet Connected';
+            }
+            updatePendingQueueUI();
+        }
+
+        function updatePendingQueueUI() {
+            const box = document.getElementById('pendingQueueBox');
+            const txt = document.getElementById('pendingQueueText');
+            if (!box || !txt) return;
+            if (syncQueue.length > 0) {
+                box.classList.remove('hidden');
+                txt.innerText = `${syncQueue.length}টি ডাটা Google Sheet-এ সিঙ্ক বাকি আছে`;
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        async function syncPayloadToGoogleSheet(payload, localRecordId = null, recordType = null) {
+            const url = getSheetUrl();
+            if (!url) return false;
+
+            if (!navigator.onLine) {
+                queueForSync(payload, localRecordId, recordType);
+                updateSyncIndicator('offline');
+                return false;
+            }
+
+            updateSyncIndicator('syncing');
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                // Mark local record as synced
+                if (localRecordId && recordType === 'marketing') {
+                    const idx = marketingLogs.findIndex(l => l.id === localRecordId);
+                    if (idx > -1) {
+                        marketingLogs[idx].synced = true;
+                        saveData();
+                        renderMarketingLogs();
+                    }
+                } else if (localRecordId && recordType === 'customer') {
+                    const idx = customers.findIndex(c => c.id === localRecordId);
+                    if (idx > -1) {
+                        customers[idx].synced = true;
+                        saveData();
+                    }
+                }
+
+                updateSyncIndicator('idle');
+                return true;
+            } catch (err) {
+                queueForSync(payload, localRecordId, recordType);
+                updateSyncIndicator('offline');
+                return false;
+            }
+        }
+
+        function queueForSync(payload, localRecordId, recordType) {
+            syncQueue.push({ payload, localRecordId, recordType, queuedAt: Date.now() });
+            localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(syncQueue));
+        }
+
+        async function processSyncQueue() {
+            if (!navigator.onLine || syncQueue.length === 0) return;
+            const pending = [...syncQueue];
+            syncQueue = [];
+            localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(syncQueue));
+
+            for (const item of pending) {
+                await syncPayloadToGoogleSheet(item.payload, item.localRecordId, item.recordType);
+            }
+            showToast('অফলাইন ডাটা Google Sheet-এ সিঙ্ক হয়েছে!', 'success');
+        }
+
+        // ==================== CUSTOMER CRUD & ACTIONS ====================
+        function openCustomerModal(customerId = null) {
+            const form = document.getElementById('customerForm');
+            form.reset();
+            
+            if (customerId) {
+                const c = customers.find(item => item.id === customerId);
+                if (!c) return;
+                document.getElementById('customerModalTitle').innerText = 'Edit Customer';
+                document.getElementById('custId').value = c.id;
+                document.getElementById('custName').value = c.name;
+                document.getElementById('custPhone').value = c.phone;
+                document.getElementById('custCompany').value = c.company || '';
+                document.getElementById('custArea').value = c.area || '';
+                document.getElementById('custStatus').value = c.status;
+                document.getElementById('custFollowupDate').value = c.followupDate || '';
+                document.getElementById('custFollowupTime').value = c.followupTime || '00:01';
+                document.getElementById('custNotes').value = c.notes || '';
+            } else {
+                document.getElementById('customerModalTitle').innerText = 'Add New Customer';
+                document.getElementById('custId').value = '';
+                document.getElementById('custFollowupDate').value = getTodayStr();
+                document.getElementById('custFollowupTime').value = '00:01';
+            }
+            openModal('customerModal');
+        }
+
+        function saveCustomer(e) {
+            e.preventDefault();
+            const id = document.getElementById('custId').value;
+            const newId = id || 'cust_' + Date.now();
+            const customerObj = {
+                id: newId,
+                name: document.getElementById('custName').value.trim(),
+                phone: document.getElementById('custPhone').value.trim(),
+                company: document.getElementById('custCompany').value.trim(),
+                area: document.getElementById('custArea').value.trim(),
+                status: document.getElementById('custStatus').value,
+                followupDate: document.getElementById('custFollowupDate').value,
+                followupTime: document.getElementById('custFollowupTime').value,
+                notes: document.getElementById('custNotes').value.trim(),
+                createdAt: getTodayStr(),
+                synced: false
+            };
+
+            if (id) {
+                const idx = customers.findIndex(c => c.id === id);
+                if (idx > -1) customers[idx] = { ...customers[idx], ...customerObj, isSample: false };
+            } else {
+                customers.unshift(customerObj);
+            }
+
+            saveData();
+            closeModal('customerModal');
+            refreshAllViews();
+
+            // Send to Google Sheet automatically
+            const sheetPayload = {
+                type: 'customer',
+                name: customerObj.name,
+                phone: customerObj.phone,
+                company: customerObj.company,
+                area: customerObj.area,
+                followupDate: customerObj.followupDate,
+                notes: customerObj.notes
+            };
+
+            syncPayloadToGoogleSheet(sheetPayload, newId, 'customer').then(synced => {
+                if (synced) {
+                    showToast('Phone ও Google Sheet-এ সেভ হয়েছে!', 'success');
+                } else {
+                    showToast('ফোনে সেভ হয়েছে (নেট পেলে Sheet-এ যাবে)', 'info');
+                }
+            });
+        }
+
+        function deleteCustomer(id) {
+            showConfirm('Delete Customer?', 'এই কাস্টমারের সব তথ্য মুছে ফেলা হবে।', () => {
+                customers = customers.filter(c => c.id !== id);
+                saveData();
+                refreshAllViews();
+                showToast('কাস্টমার ডিলিট করা হয়েছে', 'info');
+            });
+        }
+
+        function markFollowupDone(id) {
+            const idx = customers.findIndex(c => c.id === id);
+            if (idx > -1) {
+                customers[idx].followupDate = '';
+                customers[idx].status = 'Deal Closed';
+                saveData();
+                refreshAllViews();
+                showToast('ফলো-আপ সম্পন্ন হয়েছে!', 'success');
+            }
+        }
+
+        function openRescheduleModal(id) {
+            const c = customers.find(item => item.id === id);
+            if (!c) return;
+            document.getElementById('rescheduleCustId').value = c.id;
+            document.getElementById('rescheduleClientName').innerText = `${c.name} (${c.company || c.phone})`;
+            document.getElementById('rescheduleDate').value = c.followupDate || getTodayStr();
+            document.getElementById('rescheduleTime').value = c.followupTime || '11:00';
+            openModal('rescheduleModal');
+        }
+
+        function confirmReschedule() {
+            const id = document.getElementById('rescheduleCustId').value;
+            const newDate = document.getElementById('rescheduleDate').value;
+            const newTime = document.getElementById('rescheduleTime').value;
+            if (!newDate) return showToast('তারিখ সিলেক্ট করুন', 'error');
+
+            const idx = customers.findIndex(c => c.id === id);
+            if (idx > -1) {
+                customers[idx].followupDate = newDate;
+                customers[idx].followupTime = newTime;
+                customers[idx].status = 'Follow-up';
+                // Allow alarm to trigger again on the rescheduled date
+                clearAlarmHistoryForId(id, newDate);
+                saveData();
+                closeModal('rescheduleModal');
+                refreshAllViews();
+                showToast('পরবর্তী ফলো-আপ তারিখ সেট হয়েছে!', 'success');
+            }
+        }
+
+        // ==================== MARKETING LOG CRUD ====================
+        function openLogModal(prefillTarget = '') {
+            const form = document.getElementById('logForm');
+            form.reset();
+            document.getElementById('logDate').value = getTodayStr();
+            if (prefillTarget) {
+                document.getElementById('logTarget').value = prefillTarget;
+            }
+            populateCustomerSuggestions();
+            openModal('logModal');
+        }
+
+        function populateCustomerSuggestions() {
+            const datalist = document.getElementById('customerSuggestions');
+            datalist.innerHTML = customers.map(c => 
+                `<option value="${escapeHTML(c.name)}${c.company ? ' (' + escapeHTML(c.company) + ')' : ''}">`
+            ).join('');
+        }
+
+        function saveMarketingLog(e) {
+            e.preventDefault();
+            const logId = 'log_' + Date.now();
+            const dateVal = document.getElementById('logDate').value;
+            const typeVal = document.getElementById('logType').value;
+            const targetVal = document.getElementById('logTarget').value.trim();
+            const summaryVal = document.getElementById('logSummary').value.trim();
+            const outcomeVal = document.getElementById('logOutcome').value;
+            const nextFollowupVal = document.getElementById('logNextFollowup').value;
+
+            const newLog = {
+                id: logId,
+                date: dateVal,
+                type: typeVal,
+                target: targetVal,
+                summary: summaryVal,
+                outcome: outcomeVal,
+                nextFollowup: nextFollowupVal,
+                synced: false
+            };
+
+            marketingLogs.unshift(newLog);
+            saveData();
+            closeModal('logModal');
+            refreshAllViews();
+
+            // Auto-sync to Google Sheet ('Daily_Marketing' tab)
+            const sheetPayload = {
+                type: 'marketing',
+                date: dateVal,
+                customerName: targetVal,
+                activityType: typeVal,
+                summary: `${summaryVal} [${outcomeVal}]`,
+                nextFollowup: nextFollowupVal || ''
+            };
+
+            syncPayloadToGoogleSheet(sheetPayload, logId, 'marketing').then(synced => {
+                if (synced) {
+                    showToast('মার্কেটিং কাজ Google Sheet-এ জমা হয়েছে!', 'success');
+                } else {
+                    showToast('ফোনে সেভ হয়েছে (নেট পেলে Sheet-এ যাবে)', 'info');
+                }
+            });
+        }
+
+        function deleteLog(id) {
+            showConfirm('Delete Activity Log?', 'এই মার্কেটিং এন্ট্রিটি মুছে ফেলা হবে।', () => {
+                marketingLogs = marketingLogs.filter(l => l.id !== id);
+                saveData();
+                refreshAllViews();
+                showToast('এন্ট্রি ডিলিট করা হয়েছে', 'info');
+            });
+        }
+
+        // ==================== UI RENDERING ====================
+        function refreshAllViews() {
+            const today = getTodayStr();
+            
+            // Show/hide sample banner
+            const hasSample = customers.some(c => c.isSample) || marketingLogs.some(l => l.isSample);
+            document.getElementById('sampleBanner').classList.toggle('hidden', !hasSample);
+
+            // Stats
+            const dueCustomers = customers.filter(c => c.followupDate && c.followupDate <= today && c.status !== 'Deal Closed' && c.status !== 'Not Interested');
+            const todayLogs = marketingLogs.filter(l => l.date === today);
+
+            document.getElementById('statTotalClients').innerText = customers.length;
+            document.getElementById('statDueFollowups').innerText = dueCustomers.length;
+            document.getElementById('statTodayLogs').innerText = todayLogs.length;
+
+            // Nav badge
+            const navBadge = document.getElementById('navBadge');
+            if (dueCustomers.length > 0) {
+                navBadge.innerText = dueCustomers.length;
+                navBadge.classList.remove('hidden');
+            } else {
+                navBadge.classList.add('hidden');
+            }
+
+            renderReminders(dueCustomers, today);
+            renderDashboardTodayLogs(todayLogs);
+            renderCustomers();
+            renderMarketingLogs();
+        }
+
+        function renderReminders(dueCustomers, today) {
+            const container = document.getElementById('remindersList');
+            document.getElementById('reminderBadgeCount').innerText = `${dueCustomers.length} Pending`;
+
+            if (dueCustomers.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 text-center border border-slate-100 dark:border-slate-700">
+                        <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-500 flex items-center justify-center mx-auto mb-2 text-xl">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                        <p class="text-sm font-semibold">আজকের সব ফলো-আপ সম্পন্ন!</p>
+                        <p class="text-xs text-slate-400 mt-0.5">কোনো পেন্ডিং রিমাইন্ডার নেই।</p>
+                    </div>`;
+                return;
+            }
+
+            // Sort overdue first
+            const sorted = [...dueCustomers].sort((a, b) => a.followupDate.localeCompare(b.followupDate));
+
+            container.innerHTML = sorted.map(c => {
+                const isOverdue = c.followupDate < today;
+                const badgeClass = isOverdue 
+                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' 
+                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+                const badgeLabel = isOverdue ? `Overdue (${formatDisplayDate(c.followupDate)})` : `Today • ${formatTime12h(c.followupTime)}`;
+
+                return `
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border-l-4 ${isOverdue ? 'border-rose-500' : 'border-amber-500'} border-y border-r border-slate-100 dark:border-slate-700">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass} mb-1">
+                                <i class="fa-regular fa-clock mr-1"></i>${badgeLabel}
+                            </span>
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(c.name)}</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(c.company || '')} ${c.area ? '• ' + escapeHTML(c.area) : ''}</p>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <a href="tel:${escapeHTML(c.phone)}" class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center active:scale-90 transition" title="Call">
+                                <i class="fa-solid fa-phone text-sm"></i>
+                            </a>
+                            <a href="https://wa.me/88${c.phone.replace(/[^0-9]/g, '')}" target="_blank" class="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-950/60 text-green-600 dark:text-green-400 flex items-center justify-center active:scale-90 transition" title="WhatsApp">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                            </a>
+                        </div>
+                    </div>
+                    ${c.notes ? `<p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/60 p-2.5 rounded-xl mt-2.5">${escapeHTML(c.notes)}</p>` : ''}
+                    <div class="grid grid-cols-4 gap-1.5 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700">
+                        <button onclick="openLogModal('${escapeHTML(c.name)}')" class="py-1.5 px-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-blue-300 text-[11px] font-semibold">
+                            <i class="fa-solid fa-pen-to-square block sm:inline mr-0.5"></i>Log
+                        </button>
+                        <button onclick="downloadPhoneCalendarAlarm('${c.id}')" class="py-1.5 px-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-[11px] font-semibold" title="Set Phone Native Alarm">
+                            <i class="fa-solid fa-bell block sm:inline mr-0.5"></i>Alarm
+                        </button>
+                        <button onclick="openRescheduleModal('${c.id}')" class="py-1.5 px-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
+                            <i class="fa-regular fa-calendar block sm:inline mr-0.5"></i>Date
+                        </button>
+                        <button onclick="markFollowupDone('${c.id}')" class="py-1.5 px-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+                            <i class="fa-solid fa-check block sm:inline mr-0.5"></i>Done
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderDashboardTodayLogs(todayLogs) {
+            const container = document.getElementById('dashboardTodayLogs');
+            if (todayLogs.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 text-center border border-slate-100 dark:border-slate-700">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">আজকে এখনো কোনো মার্কেটিং এন্ট্রি দেওয়া হয়নি।</p>
+                    </div>`;
+                return;
+            }
+            container.innerHTML = todayLogs.slice(0, 3).map(l => `
+                <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-start justify-between gap-2">
+                    <div>
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 mb-1">${escapeHTML(l.type)}</span>
+                        <h4 class="font-bold text-xs text-slate-900 dark:text-white">${escapeHTML(l.target)}</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${escapeHTML(l.summary)}</p>
+                    </div>
+                    <span class="text-[10px] font-semibold text-slate-400 shrink-0">${escapeHTML(l.outcome || '')}</span>
+                </div>
+            `).join('');
+        }
+
+        function setCustomerFilter(status) {
+            currentCustomerFilter = status;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const isMatch = (status === 'ALL' && btn.innerText === 'All') || btn.innerText === status;
+                if (isMatch) {
+                    btn.className = 'filter-pill active-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white';
+                } else {
+                    btn.className = 'filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+                }
+            });
+            renderCustomers();
+        }
+
+        function renderCustomers() {
+            const container = document.getElementById('customersList');
+            const query = (document.getElementById('customerSearch')?.value || '').toLowerCase().trim();
+
+            const filtered = customers.filter(c => {
+                const matchesStatus = currentCustomerFilter === 'ALL' || c.status === currentCustomerFilter;
+                const matchesQuery = !query ||
+                    (c.name && c.name.toLowerCase().includes(query)) ||
+                    (c.phone && c.phone.toLowerCase().includes(query)) ||
+                    (c.company && c.company.toLowerCase().includes(query)) ||
+                    (c.area && c.area.toLowerCase().includes(query));
+                return matchesStatus && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 text-center border border-slate-100 dark:border-slate-700">
+                        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">কোনো কাস্টমার পাওয়া যায়নি</p>
+                        <p class="text-xs text-slate-400 mt-1">নতুন কাস্টমার যোগ করতে "+ Add Client" বাটনে চাপ দিন।</p>
+                    </div>`;
+                return;
+            }
+
+            const statusColors = {
+                'Follow-up': 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                'New Lead': 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+                'Deal Closed': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+                'Not Interested': 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+            };
+
+            container.innerHTML = filtered.map(c => `
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(c.name)}</h3>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statusColors[c.status] || statusColors['New Lead']}">${escapeHTML(c.status)}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(c.company || 'No Shop/Company')} ${c.area ? '• ' + escapeHTML(c.area) : ''}</p>
+                            <p class="text-xs font-medium text-brand-600 dark:text-blue-400 mt-1"><i class="fa-solid fa-phone text-[10px] mr-1"></i>${escapeHTML(c.phone)}</p>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <a href="tel:${escapeHTML(c.phone)}" class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-phone text-xs"></i></a>
+                            <a href="https://wa.me/88${c.phone.replace(/[^0-9]/g, '')}" target="_blank" class="w-8 h-8 rounded-xl bg-green-50 dark:bg-green-950/60 text-green-600 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                        </div>
+                    </div>
+                    ${c.notes ? `<p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/60 p-2.5 rounded-xl mt-2.5">${escapeHTML(c.notes)}</p>` : ''}
+                    <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700 text-[11px]">
+                        <span class="text-slate-400">${c.followupDate ? `<i class="fa-regular fa-clock text-amber-500 mr-1"></i>Next: ${formatDisplayDate(c.followupDate)}` : 'No follow-up set'}</span>
+                        <div class="flex gap-2">
+                            <button onclick="openCustomerModal('${c.id}')" class="text-brand-600 dark:text-blue-400 font-semibold px-2 py-1">Edit</button>
+                            <button onclick="deleteCustomer('${c.id}')" class="text-rose-500 font-semibold px-2 py-1">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearDateFilter() {
+            const filterEl = document.getElementById('logDateFilter');
+            if (filterEl) filterEl.value = '';
+            renderMarketingLogs();
+        }
+
+        function renderMarketingLogs() {
+            const container = document.getElementById('marketingLogsList');
+            const filterDate = document.getElementById('logDateFilter')?.value || '';
+
+            const filtered = marketingLogs.filter(l => !filterDate || l.date === filterDate);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 text-center border border-slate-100 dark:border-slate-700">
+                        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">কোনো মার্কেটিং রেকর্ড পাওয়া যায়নি</p>
+                        <p class="text-xs text-slate-400 mt-1">নতুন কাজের হিসাব রাখতে "+ Add Entry" বাটনে চাপ দিন।</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(l => `
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">${escapeHTML(l.type)}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-medium text-slate-400">${formatDisplayDate(l.date)}</span>
+                            <button onclick="deleteLog('${l.id}')" class="text-slate-400 hover:text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(l.target)}</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${escapeHTML(l.summary)}</p>
+                    <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-700 text-[11px]">
+                        <span class="font-semibold text-slate-500 dark:text-slate-400">${escapeHTML(l.outcome || '')}</span>
+                        ${l.synced ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>Synced</span>' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 12:00 AM AUTO ALARM & PHONE NOTIFICATIONS ====================
+        function openAlarmSettingsModal() {
+            openModal('alarmSettingsModal');
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                return showToast('আপনার ব্রাউজার নোটিফিকেশন সাপোর্ট করে না', 'error');
+            }
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    showToast('রাত ১২:০০ AM অটো নোটিফিকেশন চালু হয়েছে!', 'success');
+                    checkReminderNotifications(true);
+                } else {
+                    showToast('নোটিফিকেশন পারমিশন দেওয়া হয়নি', 'info');
+                }
+            });
+        }
+
+        function getAlarmedRecord() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEYS.ALARMED_IDS) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function markAsAlarmedToday(custId, dateStr) {
+            const record = getAlarmedRecord();
+            record[`${custId}_${dateStr}`] = true;
+            localStorage.setItem(STORAGE_KEYS.ALARMED_IDS, JSON.stringify(record));
+        }
+
+        function clearAlarmHistoryForId(custId, dateStr) {
+            const record = getAlarmedRecord();
+            delete record[`${custId}_${dateStr}`];
+            localStorage.setItem(STORAGE_KEYS.ALARMED_IDS, JSON.stringify(record));
+        }
+
+        // Continuously checks every 10 seconds for 12:00 AM date rollover or due follow-ups
+        function startMidnightAlarmWatcher() {
+            setInterval(() => {
+                const currentToday = getTodayStr();
+                if (currentToday !== lastCheckedDate) {
+                    lastCheckedDate = currentToday;
+                    refreshAllViews();
+                }
+                checkAndTriggerDueAlarms();
+            }, 10000);
+
+            // Also check immediately 2 seconds after opening app
+            setTimeout(() => checkAndTriggerDueAlarms(), 2000);
+        }
+
+        function checkAndTriggerDueAlarms() {
+            const today = getTodayStr();
+            const now = new Date();
+            const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const alarmed = getAlarmedRecord();
+
+            const dueList = customers.filter(c => {
+                if (!c.followupDate || c.status === 'Deal Closed' || c.status === 'Not Interested') return false;
+                if (alarmed[`${c.id}_${today}`]) return false;
+
+                // Trigger if date is overdue OR today after 12:00 AM (00:00) and time reached
+                if (c.followupDate < today) return true;
+                if (c.followupDate === today) {
+                    const targetTime = c.followupTime || '00:00';
+                    return currentHHMM >= targetTime;
+                }
+                return false;
+            });
+
+            if (dueList.length > 0) {
+                const target = dueList[0];
+                markAsAlarmedToday(target.id, today);
+                triggerLiveFollowupAlarm(target, dueList.length);
+            }
+        }
+
+        function triggerLiveFollowupAlarm(customer, totalDueCount = 1) {
+            // 1. Vibrate phone if supported
+            if ('vibrate' in navigator) {
+                navigator.vibrate([500, 250, 500, 250, 700]);
+            }
+
+            // 2. Play Alarm Ringtone
+            playAlarmRingtone();
+
+            // 3. Show In-App Live Alarm Popup
+            document.getElementById('alarmClientTitle').innerText = customer.name;
+            const extraText = totalDueCount > 1 ? `\n(আরও ${totalDueCount - 1} জন কাস্টমারের ফলো-আপ বাকি আছে)` : '';
+            document.getElementById('alarmClientDetails').innerText = 
+                `${customer.company ? customer.company + ' • ' : ''}${customer.phone}\n${customer.notes || 'আজকে ফলো-আপ করার নির্ধারিত তারিখ!'}${extraText}`;
+            document.getElementById('alarmCallLink').href = `tel:${customer.phone}`;
+            openModal('liveAlarmModal');
+
+            // 4. Send System Push Notification
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(`⏰ M.R.TEX Follow-up: ${customer.name}`, {
+                    body: `${customer.company || customer.phone} - আজকে ফলো-আপ করার সময় হয়েছে!`,
+                    tag: `followup_${customer.id}`,
+                    requireInteraction: true
+                });
+            }
+        }
+
+        function playAlarmRingtone() {
+            stopAlarmSound();
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                alarmAudioCtx = new AudioContext();
+
+                const playBeepPattern = () => {
+                    if (!alarmAudioCtx) return;
+                    const now = alarmAudioCtx.currentTime;
+                    [0, 0.22, 0.44].forEach((offset, idx) => {
+                        const osc = alarmAudioCtx.createOscillator();
+                        const gain = alarmAudioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(idx === 2 ? 1046.5 : 880, now + offset);
+                        gain.gain.setValueAtTime(0.35, now + offset);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.18);
+                        osc.connect(gain);
+                        gain.connect(alarmAudioCtx.destination);
+                        osc.start(now + offset);
+                        osc.stop(now + offset + 0.19);
+                    });
+                };
+
+                playBeepPattern();
+                alarmInterval = setInterval(playBeepPattern, 1600);
+                // Auto stop ringtone after 25 seconds so it doesn't drain battery
+                setTimeout(() => stopAlarmSound(), 25000);
+            } catch (e) {
+                console.log('Audio autoplay blocked until user taps screen');
+            }
+        }
+
+        function stopAlarmSound() {
+            if (alarmInterval) {
+                clearInterval(alarmInterval);
+                alarmInterval = null;
+            }
+            if (alarmAudioCtx) {
+                alarmAudioCtx.close().catch(() => {});
+                alarmAudioCtx = null;
+            }
+        }
+
+        function testAlarmRingtone() {
+            closeModal('alarmSettingsModal');
+            triggerLiveFollowupAlarm({
+                id: 'test_alarm',
+                name: 'Test Follow-up Alarm',
+                company: 'M.R.TEX Reminder System',
+                phone: '01700000000',
+                notes: 'রাত ১২:০০ AM-এর পর ঠিক এভাবেই আপনার ফোনে অ্যালার্ম বাজবে ও নোটিফিকেশন আসবে!'
+            }, 1);
+        }
+
+        // Generates a native phone Calendar (.ics) alarm at 12:00 AM on the follow-up date
+        function downloadPhoneCalendarAlarm(custId) {
+            const c = customers.find(item => item.id === custId);
+            if (!c || !c.followupDate) return showToast('আগে ফলো-আপ তারিখ সেট করুন', 'error');
+
+            const cleanDate = c.followupDate.replace(/-/g, '');
+            const timeParts = (c.followupTime || '00:05').split(':');
+            const hh = String(timeParts[0] || '00').padStart(2, '0');
+            const mm = String(timeParts[1] || '05').padStart(2, '0');
+            const startDT = `${cleanDate}T${hh}${mm}00`;
+            const endDT = `${cleanDate}T${hh}${String(Math.min(59, parseInt(mm, 10) + 15)).padStart(2, '0')}00`;
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//M.R.TEX//Follow-up Alarm//EN',
+                'BEGIN:VEVENT',
+                `UID:mrtex_${c.id}_${cleanDate}@mrtex.app`,
+                `DTSTAMP:${cleanDate}T000000Z`,
+                `DTSTART:${startDT}`,
+                `DTEND:${endDT}`,
+                `SUMMARY:Follow-up: ${c.name} (${c.company || c.phone})`,
+                `DESCRIPTION:Phone: ${c.phone}\\nNotes: ${c.notes || 'Customer Follow-up'}`,
+                'BEGIN:VALARM',
+                'TRIGGER:-PT0M',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:M.R.TEX Follow-up Reminder: ${c.name}`,
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            downloadFile(icsContent, `Followup_Alarm_${c.name.replace(/\s+/g, '_')}.ics`, 'text/calendar;charset=utf-8;');
+            showToast('ফোন ক্যালেন্ডার অ্যালার্ম ফাইল ডাউনলোড হয়েছে—ওপেন করে Save দিন!', 'success');
+        }
+
+        function checkReminderNotifications(forceNotify = false) {
+            const today = getTodayStr();
+            const dueCount = customers.filter(c => c.followupDate && c.followupDate <= today && c.status !== 'Deal Closed' && c.status !== 'Not Interested').length;
+            
+            if (dueCount > 0) {
+                document.getElementById('notifDot').classList.remove('hidden');
+                if ('Notification' in window && Notification.permission === 'granted' && forceNotify) {
+                    new Notification('M.R.TEX Follow-up Reminder', {
+                        body: `আজকে আপনার ${dueCount} জন কাস্টমারের সাথে ফলো-আপ বাকি আছে।`
+                    });
+                }
+            } else {
+                document.getElementById('notifDot').classList.add('hidden');
+            }
+        }
+
+        // ==================== EXPORT & BACKUP ====================
+        function exportCustomersCSV() {
+            if (customers.length === 0) return showToast('কোনো কাস্টমার ডাটা নেই', 'error');
+            const headers = ['Name', 'Phone', 'Company', 'Area', 'Status', 'Followup Date', 'Followup Time', 'Notes'];
+            const rows = customers.map(c => [
+                c.name, c.phone, c.company, c.area, c.status, c.followupDate, c.followupTime, c.notes
+            ].map(val => `"${(val || '').replace(/"/g, '""')}"`).join(','));
+            
+            downloadFile('\uFEFF' + [headers.join(','), ...rows].join('\n'), `Customers_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('কাস্টমার লিস্ট ডাউনলোড হচ্ছে...', 'success');
+        }
+
+        function exportLogsCSV() {
+            if (marketingLogs.length === 0) return showToast('কোনো মার্কেটিং ডাটা নেই', 'error');
+            const headers = ['Date', 'Activity Type', 'Target Client', 'Summary', 'Outcome'];
+            const rows = marketingLogs.map(l => [
+                l.date, l.type, l.target, l.summary, l.outcome
+            ].map(val => `"${(val || '').replace(/"/g, '""')}"`).join(','));
+            
+            downloadFile('\uFEFF' + [headers.join(','), ...rows].join('\n'), `Marketing_Log_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('মার্কেটিং লগ ডাউনলোড হচ্ছে...', 'success');
+        }
+
+        function backupJSON() {
+            const payload = { customers, marketingLogs, exportedAt: new Date().toISOString() };
+            downloadFile(JSON.stringify(payload, null, 2), `AmarCRM_Backup_${getTodayStr()}.json`, 'application/json');
+            showToast('সম্পূর্ণ ব্যাকআপ ফাইল ডাউনলোড হয়েছে!', 'success');
+        }
+
+        function restoreJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.customers) && Array.isArray(data.marketingLogs)) {
+                        customers = data.customers;
+                        marketingLogs = data.marketingLogs;
+                        saveData();
+                        refreshAllViews();
+                        closeModal('backupModal');
+                        showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!', 'success');
+                    } else {
+                        showToast('সঠিক ব্যাকআপ ফাইল নয়!', 'error');
+                    }
+                } catch (err) {
+                    showToast('ফাইল পড়তে সমস্যা হয়েছে!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ==================== HELPERS & UI FEEDBACK ====================
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]}`;
+        }
+
+        function formatTime12h(timeStr) {
+            if (!timeStr) return '';
+            let [h, m] = timeStr.split(':');
+            h = parseInt(h, 10);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${h}:${m} ${ampm}`;
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `${colors[type]} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center justify-center text-center transition-all duration-300`;
+            el.innerText = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 2500);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmMessage').innerText = message;
+            const yesBtn = document.getElementById('confirmYesBtn');
+            yesBtn.onclick = () => {
+                closeModal('confirmModal');
+                onConfirm();
+            };
+            openModal('confirmModal');
+        }
+
+        // Start App on Window Load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
